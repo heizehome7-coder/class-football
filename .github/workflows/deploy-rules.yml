@@ -1,0 +1,28 @@
+name: Firestore 보안 규칙 올리기
+
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, firebase.json, .github/workflows/deploy-rules.yml]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 열쇠가 없으면 건너뛰기
+        if: env.SA_KEY == ''
+        run: echo "FIREBASE_SERVICE_ACCOUNT 비밀 값이 아직 없어서 건너뜀"
+      - uses: actions/setup-node@v4
+        if: env.SA_KEY != ''
+        with:
+          node-version: 20
+      - name: 규칙 올리기
+        if: env.SA_KEY != ''
+        run: |
+          printf '%s' "$SA_KEY" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx -y firebase-tools@13 deploy --only firestore:rules --project class-football --non-interactive
