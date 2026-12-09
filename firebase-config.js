@@ -12,5 +12,5 @@ export const firebaseConfig = {
 
 // 기록을 추가·수정할 수 있는 관리자 구글 이메일 (firestore.rules와 똑같이 적기)
 export const ADMINS = [
-  "여기에-관리자이메일@gmail.com"
+  "yesokgo80@gmail.com"
 ];
